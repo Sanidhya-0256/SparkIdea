@@ -27,13 +27,15 @@ export default function Input({ label, error, type = 'text', className, ...props
                     {...props}
                 />
                 {isPassword && (
-                    <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-                    >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
+                    <div className="absolute right-4 inset-y-0 flex items-center">
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="text-gray-400 hover:text-white transition-colors mb-1"
+                        >
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                    </div>
                 )}
             </div>
             {error && <p className="text-xs text-red-400 italic mt-1">{error}</p>}

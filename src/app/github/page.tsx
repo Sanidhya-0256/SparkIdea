@@ -6,37 +6,59 @@ import { Github, Star, ExternalLink, Search, Loader2 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Button from '@/components/Button';
 
-interface Repo {
-    id: number;
+interface Project {
     name: string;
     description: string;
-    stargazers_count: number;
-    html_url: string;
-    owner: {
-        login: string;
-        avatar_url: string;
-    };
+    author: string;
+    stars: number;
+    forks: number;
     language: string;
+    updated: string;
+    url: string;
+    topics: string[];
 }
 
 export default function GithubProjectsPage() {
-    const [repos, setRepos] = useState<Repo[]>([]);
+    const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
-    const [query, setQuery] = useState('hackathon project ideas');
+    const [query, setQuery] = useState('');
 
     useEffect(() => {
-        fetchRepos();
+        fetchProjects('hackathon innovation');
     }, []);
 
-    const fetchRepos = async (userQuery?: string) => {
+    const fetchProjects = async (userQuery?: string) => {
         setLoading(true);
         try {
             const searchTerm = userQuery || query;
-            const response = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(searchTerm)}&sort=stars&order=desc&per_page=9`);
+            
+            // Use our GitHub API route
+            const response = await fetch(`/api/github?q=${encodeURIComponent(searchTerm)}`);
+            
+            if (!response.ok) {
+                throw new Error(`API error! status: ${response.status}`);
+            }
+            
             const data = await response.json();
-            setRepos(data.items || []);
+            
+            // Validate and sanitize the projects data
+            const validProjects = (data.projects || []).map((project: any) => ({
+                ...project,
+                stars: Number(project.stars) || 0,
+                forks: Number(project.forks) || 0,
+                name: project.name || 'Unknown Project',
+                description: project.description || 'No description available.',
+                author: project.author || 'Unknown',
+                language: project.language || 'Unknown',
+                url: project.url || '#',
+                topics: Array.isArray(project.topics) ? project.topics : []
+            }));
+            
+            setProjects(validProjects);
         } catch (error) {
-            console.error('Error fetching repos:', error);
+            console.error('Error fetching projects:', error);
+            // Set empty array on error to prevent UI issues
+            setProjects([]);
         } finally {
             setLoading(false);
         }
@@ -58,17 +80,19 @@ export default function GithubProjectsPage() {
 
                     <div className="flex gap-2">
                         <div className="relative group">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-purple-400 transition-colors" size={18} />
+                            <div className="absolute left-3 inset-y-0 flex items-center pointer-events-none">
+                                <Search className="text-gray-500 group-focus-within:text-purple-400 transition-colors mb-1" size={18} />
+                            </div>
                             <input
                                 type="text"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                onKeyPress={(e) => e.key === 'Enter' && fetchRepos()}
+                                onKeyPress={(e) => e.key === 'Enter' && fetchProjects()}
                                 className="glass-input !pl-10 !py-2.5 w-64 text-sm"
-                                placeholder="Search repositories..."
+                                placeholder="Search projects..."
                             />
                         </div>
-                        <Button onClick={() => fetchRepos()} className="py-2.5 px-6 h-auto text-sm">Search</Button>
+                        <Button onClick={() => fetchProjects()} className="py-2.5 px-6 h-auto text-sm">Search</Button>
                     </div>
                 </div>
 
@@ -79,9 +103,9 @@ export default function GithubProjectsPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {repos.map((repo, idx) => (
+                        {projects.map((project, idx) => (
                             <motion.div
-                                key={repo.id}
+                                key={idx}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.1 }}
@@ -89,34 +113,50 @@ export default function GithubProjectsPage() {
                             >
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-3">
-                                        <img
-                                            src={repo.owner.avatar_url}
-                                            alt={repo.owner.login}
-                                            className="w-10 h-10 rounded-full border border-white/10"
-                                        />
+                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                                            {project.author.charAt(0).toUpperCase()}
+                                        </div>
                                         <div>
-                                            <h3 className="font-bold line-clamp-1 leading-tight group-hover:text-indigo-400 transition-colors">{repo.name}</h3>
-                                            <span className="text-xs text-gray-500 font-medium">{repo.owner.login}</span>
+                                            <h3 className="font-bold line-clamp-1 leading-tight group-hover:text-indigo-400 transition-colors">{project.name}</h3>
+                                            <span className="text-xs text-gray-500 font-medium">{project.author}</span>
                                         </div>
                                     </div>
 
                                     <p className="text-gray-400 text-sm leading-relaxed line-clamp-4 min-h-[5rem]">
-                                        {repo.description || "No description provided."}
+                                        {project.description || "No description provided."}
                                     </p>
+
+                                    {project.topics && project.topics.length > 0 && (
+                                        <div className="flex flex-wrap gap-1">
+                                            {project.topics.slice(0, 3).map((topic, topicIdx) => (
+                                                <span key={topicIdx} className="px-2 py-1 text-xs bg-indigo-500/10 text-indigo-400 rounded-md border border-indigo-500/20">
+                                                    {topic}
+                                                </span>
+                                            ))}
+                                            {project.topics.length > 3 && (
+                                                <span className="px-2 py-1 text-xs bg-gray-500/10 text-gray-400 rounded-md">
+                                                    +{project.topics.length - 3}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
 
                                     <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-wider">
                                         <div className="flex items-center gap-1 text-amber-400">
-                                            <Star size={14} /> {repo.stargazers_count.toLocaleString()}
+                                            <Star size={14} /> {project.stars.toLocaleString()}
+                                        </div>
+                                        <div className="flex items-center gap-1 text-blue-400">
+                                            <Github size={14} /> {project.forks.toLocaleString()}
                                         </div>
                                         <div className="px-2 py-0.5 rounded-md bg-white/5 text-gray-400">
-                                            {repo.language || "Unknown Language"}
+                                            {project.language || "Unknown"}
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="mt-8 pt-6 border-t border-white/5">
                                     <a
-                                        href={repo.html_url}
+                                        href={project.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-medium transition-all group-hover:bg-indigo-600/20 group-hover:text-indigo-400"

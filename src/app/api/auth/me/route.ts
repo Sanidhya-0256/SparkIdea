@@ -20,6 +20,8 @@ export async function GET() {
                 id: 'mock-user-id',
                 name: user.name || 'Demo User',
                 email: user.email || 'demo@example.com',
+                dob: '2000-01-01',
+                university: 'Indian Institute of Technology Madras',
                 created_at: new Date().toISOString(),
                 stats: {
                     totalChecks: 12,
@@ -32,7 +34,7 @@ export async function GET() {
         // Fetch user from database
         const { data: dbUser, error: fetchError } = await supabaseAdmin
             .from('users')
-            .select('id, name, email, created_at')
+            .select('id, name, email, dob, university, created_at')
             .eq('id', user.id)
             .single();
 
@@ -58,6 +60,40 @@ export async function GET() {
 
     } catch (error) {
         console.error('GET user info error:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
+export async function PATCH(req: Request) {
+    try {
+        const token = (await cookies()).get('auth_token')?.value;
+        if (!token) {
+            return NextResponse.json({ error: 'Unauthorized: login required' }, { status: 401 });
+        }
+
+        const user = verifyToken(token);
+        if (!user) {
+            return NextResponse.json({ error: 'Invalid or expired session' }, { status: 401 });
+        }
+
+        const { name, dob, university } = await req.json();
+
+        if (isMockMode || !isSupabaseConfigured) {
+            return NextResponse.json({ success: true, user: { name, dob, university } }, { status: 200 });
+        }
+
+        const { error: updateError } = await supabaseAdmin
+            .from('users')
+            .update({ name, dob, university })
+            .eq('id', user.id);
+
+        if (updateError) {
+            return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 });
+        }
+
+        return NextResponse.json({ success: true, user: { name, dob, university } }, { status: 200 });
+    } catch (error) {
+        console.error('PATCH profile update error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }

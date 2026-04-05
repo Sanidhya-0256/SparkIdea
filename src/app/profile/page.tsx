@@ -5,22 +5,44 @@ import { motion } from 'framer-motion';
 import { User, Mail, Calendar, Settings, Shield, Award, Sparkles, Loader2, LogOut, CheckCircle2, TrendingUp, Cpu } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Button from '@/components/Button';
+import Input from '@/components/Input';
 import { useRouter } from 'next/navigation';
 
 export default function ProfilePage() {
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [isEditing, setIsEditing] = useState(false);
+    const [formData, setFormData] = useState({ name: '', dob: '', university: '' });
+    const [uniQuery, setUniQuery] = useState('');
+    const [uniSuggestions, setUniSuggestions] = useState<string[]>([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [saving, setSaving] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
         fetchUserInfo();
     }, []);
 
+    useEffect(() => {
+        if (uniQuery.length > 2 && isEditing) {
+            fetch(`/api/universities?q=${encodeURIComponent(uniQuery)}`)
+                .then(r => r.json())
+                .then(data => setUniSuggestions(data))
+                .catch(console.error);
+        } else {
+            setUniSuggestions([]);
+        }
+    }, [uniQuery, isEditing]);
+
     const fetchUserInfo = async () => {
         try {
             const resp = await fetch('/api/auth/me');
             const data = await resp.json();
-            if (resp.ok) setUser(data);
+            if (resp.ok) {
+                setUser(data);
+                setFormData({ name: data.name || '', dob: data.dob || '', university: data.university || '' });
+                setUniQuery(data.university || '');
+            }
             else router.push('/login');
         } catch (err) {
             console.error('Fetch user data error:', err);
@@ -33,6 +55,25 @@ export default function ProfilePage() {
         await fetch('/api/auth/logout', { method: 'POST' });
         router.push('/login');
         router.refresh();
+    };
+
+    const handleSave = async () => {
+        setSaving(true);
+        try {
+            const resp = await fetch('/api/auth/me', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...formData, university: uniQuery })
+            });
+            if (resp.ok) {
+                await fetchUserInfo();
+                setIsEditing(false);
+            }
+        } catch (err) {
+            console.error('Save error:', err);
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -63,36 +104,105 @@ export default function ProfilePage() {
                                     <motion.div
                                         initial={{ opacity: 0 }}
                                         whileHover={{ opacity: 1 }}
+                                        onClick={() => setIsEditing(true)}
                                         className="absolute inset-0 bg-black/60 rounded-3xl flex items-center justify-center cursor-pointer transition-all"
                                     >
                                         <Settings size={24} className="text-white" />
                                     </motion.div>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <h2 className="text-3xl font-bold">{user.name}</h2>
-                                    <div className="flex items-center justify-center gap-1.5 text-blue-400 text-sm font-semibold uppercase tracking-widest">
-                                        <Shield size={14} /> Innovator Tier
+                                {isEditing ? (
+                                    <div className="w-full space-y-4 text-left">
+                                        <Input 
+                                            label="Name" 
+                                            value={formData.name} 
+                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
+                                        />
+                                        <Input 
+                                            label="Date of Birth" 
+                                            type="date" 
+                                            value={formData.dob} 
+                                            onChange={(e) => setFormData({ ...formData, dob: e.target.value })} 
+                                        />
+                                        <div className="relative">
+                                            <Input 
+                                                label="University" 
+                                                value={uniQuery} 
+                                                onChange={(e) => {
+                                                    setUniQuery(e.target.value);
+                                                    setShowSuggestions(true);
+                                                }}
+                                                onFocus={() => setShowSuggestions(true)}
+                                                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                                            />
+                                            {showSuggestions && uniSuggestions.length > 0 && (
+                                                <div className="absolute z-10 w-full mt-1 bg-gray-900 border border-white/10 rounded-xl shadow-xl overflow-hidden">
+                                                    {uniSuggestions.map((uni, idx) => (
+                                                        <div 
+                                                            key={idx} 
+                                                            className="px-4 py-2 hover:bg-white/5 cursor-pointer text-sm text-gray-300"
+                                                            onClick={() => {
+                                                                setUniQuery(uni);
+                                                                setShowSuggestions(false);
+                                                            }}
+                                                        >
+                                                            {uni}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="pt-4 flex gap-3">
+                                            <Button onClick={handleSave} className="flex-1" disabled={saving}>
+                                                {saving ? <Loader2 className="animate-spin mx-auto" size={18} /> : 'Save'}
+                                            </Button>
+                                            <Button onClick={() => {
+                                                setIsEditing(false);
+                                                setFormData({ name: user.name || '', dob: user.dob || '', university: user.university || '' });
+                                                setUniQuery(user.university || '');
+                                            }} variant="outline" className="flex-1 border-white/10 hover:bg-white/5">Cancel</Button>
+                                        </div>
                                     </div>
-                                </div>
+                                ) : (
+                                    <>
+                                        <div className="space-y-1">
+                                            <h2 className="text-3xl font-bold">{user.name}</h2>
+                                            <div className="flex items-center justify-center gap-1.5 text-blue-400 text-sm font-semibold uppercase tracking-widest">
+                                                <Shield size={14} /> Innovator Tier
+                                            </div>
+                                        </div>
 
-                                <div className="w-full space-y-3 pt-6 border-t border-white/5">
-                                    <div className="flex items-center gap-3 text-gray-400 justify-center">
-                                        <Mail size={18} />
-                                        <span>{user.email}</span>
-                                    </div>
-                                    <div className="flex items-center gap-3 text-gray-400 justify-center">
-                                        <Calendar size={18} />
-                                        <span>Joined {new Date(user.created_at).toLocaleDateString()}</span>
-                                    </div>
-                                </div>
+                                        <div className="w-full space-y-3 pt-6 border-t border-white/5">
+                                            <div className="flex items-center gap-3 text-gray-400 justify-center">
+                                                <Mail size={18} />
+                                                <span className="truncate">{user.email}</span>
+                                            </div>
+                                            {user.dob && (
+                                                <div className="flex items-center gap-3 text-gray-400 justify-center">
+                                                    <Calendar size={18} />
+                                                    <span>Born: {new Date(user.dob).toLocaleDateString()}</span>
+                                                </div>
+                                            )}
+                                            {user.university && (
+                                                <div className="flex items-center gap-3 text-gray-400 justify-center text-sm">
+                                                    <Award size={18} />
+                                                    <span className="truncate">{user.university}</span>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center gap-3 text-gray-400 justify-center">
+                                                <Calendar size={18} />
+                                                <span>Joined {new Date(user.created_at).toLocaleDateString()}</span>
+                                            </div>
+                                        </div>
 
-                                <div className="pt-6 w-full space-y-3">
-                                    <Button variant="outline" className="w-full h-12 border-white/10 hover:bg-white/5">Edit Profile</Button>
-                                    <Button onClick={() => handleLogout()} className="w-full h-12 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border-rose-500/20 flex items-center justify-center gap-2">
-                                        <LogOut size={18} /> Logout
-                                    </Button>
-                                </div>
+                                        <div className="pt-6 w-full space-y-3">
+                                            <Button onClick={() => setIsEditing(true)} variant="outline" className="w-full h-12 border-white/10 hover:bg-white/5">Edit Profile</Button>
+                                            <Button onClick={() => handleLogout()} className="w-full h-12 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border-rose-500/20 flex items-center justify-center gap-2">
+                                                <LogOut size={18} /> Logout
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
                             </motion.div>
 
                             <motion.div

@@ -1,0 +1,213 @@
+﻿
+> hackathon-novelty-checker@0.1.0 build
+> next build
+
+node.exe : ΓÜá Warning: 
+Next.js inferred your 
+workspace root, but it may 
+not be correct.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (ΓÜá  
+   Warning: Ne...not be    
+ correct.:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+ We detected multiple 
+lockfiles and selected the 
+directory of C:\Users\sanid
+\OneDrive\Desktop\neww 
+prroject\package-lock.json 
+as the root directory.
+ To silence this warning, 
+set `turbopack.root` in 
+your Next.js config, or 
+consider removing one of 
+the lockfiles if it's not 
+needed.
+   See https://nextjs.org/d
+ocs/app/api-reference/confi
+g/next-config-js/turbopack#
+root-directory for more 
+information.
+ Detected additional 
+lockfiles: 
+   * C:\Users\sanid\OneDriv
+e\Desktop\neww prroject\hac
+kathon-novelty-checker\pack
+age-lock.json
+
+Γû▓ Next.js 16.1.6 (Turbopack)
+- Environments: .env.local
+
+ΓÜá The "middleware" file 
+convention is deprecated. 
+Please use "proxy" 
+instead. Learn more: https:
+//nextjs.org/docs/messages/
+middleware-to-proxy
+  Creating an optimized production build ...
+Error: Cannot apply 
+unknown utility class 
+`retro-container`
+    [2m[at 
+onInvalidCandidate (C:\User
+s\sanid\OneDrive\Desktop\ne
+ww prroject\hackathon-novel
+ty-checker\node_modules\tai
+lwindcss\dist\lib.js:21:151
+1)][0m
+    [2m[at Ee (C:\Users\sa
+nid\OneDrive\Desktop\neww p
+rroject\hackathon-novelty-c
+hecker\node_modules\tailwin
+dcss\dist\lib.js:16:36740)]
+[0m
+    [2m[at C:\Users\sanid\
+OneDrive\Desktop\neww prroj
+ect\hackathon-novelty-check
+er\node_modules\tailwindcss
+\dist\lib.js:21:355][0m
+    [2m[at Pr (C:\Users\sa
+nid\OneDrive\Desktop\neww p
+rroject\hackathon-novelty-c
+hecker\node_modules\tailwin
+dcss\dist\lib.js:3:1733)][
+0m
+    [2m[at _ (C:\Users\san
+id\OneDrive\Desktop\neww pr
+roject\hackathon-novelty-ch
+ecker\node_modules\tailwind
+css\dist\lib.js:3:1377)][0
+m
+    [2m[at Te (C:\Users\sa
+nid\OneDrive\Desktop\neww p
+rroject\hackathon-novelty-c
+hecker\node_modules\tailwin
+dcss\dist\lib.js:21:172)][
+0m
+    [2m[at pn (C:\Users\sa
+nid\OneDrive\Desktop\neww p
+rroject\hackathon-novelty-c
+hecker\node_modules\tailwin
+dcss\dist\lib.js:38:294)][
+0m
+    [2m[at async dn (C:\Us
+ers\sanid\OneDrive\Desktop\
+neww prroject\hackathon-nov
+elty-checker\node_modules\t
+ailwindcss\dist\lib.js:38:6
+31)][0m
+    [2m[at async Xr (C:\Us
+ers\sanid\OneDrive\Desktop\
+neww prroject\hackathon-nov
+elty-checker\node_modules\@
+tailwindcss\node\dist\index
+.js:10:3417)][0m
+    [2m[at async N (C:\Use
+rs\sanid\OneDrive\Desktop\n
+eww prroject\hackathon-nove
+lty-checker\node_modules\@t
+ailwindcss\postcss\dist\ind
+ex.js:10:3979)][0m
+
+> Build error occurred
+Error: Turbopack build 
+failed with 1 errors:
+./hackathon-novelty-checker
+/src/app/globals.css
+Error evaluating Node.js 
+code
+CssSyntaxError: 
+tailwindcss: C:\Users\sanid
+\OneDrive\Desktop\neww prro
+ject\hackathon-novelty-chec
+ker\src\app\globals.css:1:1
+: Cannot apply unknown 
+utility class 
+`retro-container`
+    at Input.error (hackath
+on-novelty-checker/node_mod
+ules/postcss/lib/input.js:1
+35:16) [C:\Users\sanid\OneD
+rive\Desktop\neww prroject\
+hackathon-novelty-checker\.
+next\build\chunks\d90ea_94c
+85aaa._.js:4651:22]
+    at Root.error (hackatho
+n-novelty-checker/node_modu
+les/postcss/lib/node.js:146
+:32) [C:\Users\sanid\OneDri
+ve\Desktop\neww prroject\ha
+ckathon-novelty-checker\.ne
+xt\build\chunks\d90ea_94c85
+aaa._.js:928:38]
+    [at Object.Once (C:\Use
+rs\sanid\OneDrive\Desktop\n
+eww prroject\hackathon-nove
+lty-checker\node_modules\@t
+ailwindcss\postcss\dist\ind
+ex.js:10:6913)]
+    at async 
+LazyResult.runAsync (hackat
+hon-novelty-checker/node_mo
+dules/postcss/lib/lazy-resu
+lt.js:293:11) [C:\Users\san
+id\OneDrive\Desktop\neww pr
+roject\hackathon-novelty-ch
+ecker\.next\build\chunks\d9
+0ea_94c85aaa._.js:6206:21]
+    at async transform (tur
+bopack:///[turbopack-node]/
+transforms/postcss.ts:70:34
+) [C:\Users\sanid\OneDrive\
+Desktop\neww prroject\hacka
+thon-novelty-checker\.next\
+build\chunks\[root-of-the-s
+erver]__6563672a._.js:146:3
+6]
+    at async run (turbopack
+:///[turbopack-node]/ipc/ev
+aluate.ts:92:23) [C:\Users\
+sanid\OneDrive\Desktop\neww
+ prroject\hackathon-novelty
+-checker\.next\build\chunks
+\[root-of-the-server]__b8fa
+c0a3._.js:443:31]
+
+Import trace:
+  Client Component Browser:
+    ./hackathon-novelty-che
+cker/src/app/globals.css 
+[Client Component Browser]
+    ./hackathon-novelty-che
+cker/src/app/layout.tsx 
+[Server Component]
+
+
+    at async transform (tur
+bopack:///[turbopack-node]/
+transforms/postcss.ts:70:34
+) [C:\Users\sanid\OneDrive\
+Desktop\neww prroject\hacka
+thon-novelty-checker\.next\
+build\chunks\[root-of-the-s
+erver]__6563672a._.js:146:3
+6])
+    at async run (turbopack
+:///[turbopack-node]/ipc/ev
+aluate.ts:92:23) [C:\Users\
+sanid\OneDrive\Desktop\neww
+ prroject\hackathon-novelty
+-checker\.next\build\chunks
+\[root-of-the-server]__b8fa
+c0a3._.js:443:31])

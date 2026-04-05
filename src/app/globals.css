@@ -1,62 +1,115 @@
 @import "tailwindcss";
 
 :root {
-  --background: #05010a;
-  --foreground: #fcfaff;
-  --primary: #7c3aed;
-  --secondary: #2563eb;
+  --background: #080808;
+  --foreground: #00FF41;
+  --neon-green: #00FF41;
+  --neon-pink: #FF006E;
+  --neon-cyan: #00F5FF;
+  --neon-yellow: #FFE600;
 }
 
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.37);
+  --color-neon-green: var(--neon-green);
+  --color-neon-pink: var(--neon-pink);
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-yellow: var(--neon-yellow);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-press-start), monospace;
   overflow-x: hidden;
+  position: relative;
+  margin: 0;
+}
+
+/* Scanline overlay */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Grid background */
+.grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
 }
 
 @layer components {
+  .retro-container {
+    @apply border-4 border-neon-cyan shadow-[0_0_15px_var(--neon-cyan)] bg-black/80 p-8 relative;
+  }
+  
   .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-glass rounded-2xl;
+    @apply border-4 border-neon-cyan shadow-[0_0_15px_var(--neon-cyan)] bg-black/80 p-8 relative;
   }
 
   .glass-input {
-    @apply bg-white/5 border border-white/10 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 backdrop-blur-md outline-none transition-all duration-300 rounded-xl px-4 py-3 w-full text-white placeholder-gray-400;
+    @apply bg-transparent border-2 border-neon-cyan text-neon-cyan focus:outline-none focus:shadow-[0_0_15px_var(--neon-cyan)] px-4 py-3 placeholder:text-neon-cyan/40 font-[inherit] block w-full uppercase;
   }
 
   .gradient-btn {
-    @apply bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 font-bold py-3 px-6 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-black text-neon-pink border-4 border-neon-pink uppercase py-4 px-8 hover:bg-neon-pink hover:text-black hover:shadow-[0_0_20px_var(--neon-pink)] transition-all cursor-pointer font-bold disabled:opacity-50 disabled:cursor-not-allowed inline-flex justify-center items-center;
+  }
+  
+  .btn-retro-pink {
+    @apply bg-black text-neon-pink border-4 border-neon-pink uppercase py-4 px-8 hover:bg-neon-pink hover:text-black hover:shadow-[0_0_20px_var(--neon-pink)] transition-all cursor-pointer font-bold disabled:opacity-50 disabled:cursor-not-allowed inline-flex justify-center items-center;
+  }
+  
+  .btn-retro-green {
+    @apply bg-black text-neon-green border-4 border-neon-green uppercase py-4 px-8 hover:bg-neon-green hover:text-black hover:shadow-[0_0_20px_var(--neon-green)] transition-all cursor-pointer font-bold disabled:opacity-50 disabled:cursor-not-allowed inline-flex justify-center items-center;
   }
 
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500;
+    @apply text-neon-yellow drop-shadow-[0_0_10px_var(--neon-yellow)] bg-none;
   }
 }
 
 .gradient-bg {
-  background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.1) 0%, transparent 40%);
+  /* No more glowing blobs, using grid */
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+@keyframes flicker {
+  0% { opacity: 0.98; }
+  50% { opacity: 1; }
+  100% { opacity: 0.98; }
+}
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.crt-flicker {
+  animation: flicker 0.15s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.6s ease-out forwards;
+  animation: fade-in 0.3s ease-out forwards;
 }

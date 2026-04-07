@@ -105,60 +105,56 @@ export default function AIIdeasPage() {
                 </div>
 
                 {/* Controls */}
-                <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-                    <div className="flex flex-wrap gap-3">
-                        <select
-                            value={category}
-                            onChange={(e) => setCategory(e.target.value)}
-                            className="glass-input px-4 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:border-purple-400/50"
-                        >
-                            <option value="" className="bg-black text-white">All Categories</option>
-                            {categories.map(cat => (
-                                <option key={cat} value={cat} className="bg-black text-white">{cat}</option>
-                            ))}
-                        </select>
-                        
-                        <select
-                            value={difficulty}
-                            onChange={(e) => setDifficulty(e.target.value)}
-                            className="glass-input px-4 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:border-purple-400/50"
-                        >
-                            <option value="" className="bg-black text-white">All Difficulties</option>
-                            <option value="Beginner" className="bg-black text-white">Beginner</option>
-                            <option value="Intermediate" className="bg-black text-white">Intermediate</option>
-                            <option value="Advanced" className="bg-black text-white">Advanced</option>
-                            <option value="Expert" className="bg-black text-white">Expert</option>
-                        </select>
-                        
-                        <Button 
-                            onClick={() => generateIdeas({ category, difficulty })}
-                            className="py-2 px-6 text-sm flex items-center gap-2"
-                        >
-                            <Filter size={14} /> Apply Filters
-                        </Button>
-                    </div>
+                <div className="flex flex-wrap gap-4 items-center">
+                    <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="glass-input px-4 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:border-purple-400/50"
+                    >
+                        <option value="" className="bg-black text-white">All Categories</option>
+                        {categories.map(cat => (
+                            <option key={cat} value={cat} className="bg-black text-white">{cat}</option>
+                        ))}
+                    </select>
+                    
+                    <select
+                        value={difficulty}
+                        onChange={(e) => setDifficulty(e.target.value)}
+                        className="glass-input px-4 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:border-purple-400/50"
+                    >
+                        <option value="" className="bg-black text-white">All Difficulties</option>
+                        <option value="Beginner" className="bg-black text-white">Beginner</option>
+                        <option value="Intermediate" className="bg-black text-white">Intermediate</option>
+                        <option value="Advanced" className="bg-black text-white">Advanced</option>
+                        <option value="Expert" className="bg-black text-white">Expert</option>
+                    </select>
+                    
+                    <Button 
+                        onClick={() => generateIdeas({ category, difficulty })}
+                        className="py-2 px-6 text-sm flex items-center gap-2"
+                    >
+                        <Filter size={14} /> Apply Filters
+                    </Button>
 
-                    <div className="flex gap-3">
-                        <div className="relative group">
-                            <div className="absolute left-3 inset-y-0 flex items-center pointer-events-none">
-                                <Search className="text-gray-500 group-focus-within:text-purple-400 transition-colors mb-1" size={18} />
-                            </div>
-                            <input
-                                type="text"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Search ideas..."
-                                className="glass-input !pl-10 !py-2.5 w-64 text-sm"
-                            />
+                    <div className="relative group">
+                        <div className="absolute left-3 inset-y-0 flex items-center pointer-events-none">
+                            <Search className="text-gray-500 group-focus-within:text-purple-400 transition-colors mb-1" size={18} />
                         </div>
-                        
-                        <Button 
-                            onClick={() => generateIdeas({ category, difficulty })}
-                            className="py-2.5 px-6 text-sm flex items-center gap-2"
-                        >
-                            <RefreshCw size={14} /> Generate New
-                        </Button>
+                        <input
+                            type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            placeholder="Search ideas..."
+                            className="glass-input !pl-10 !py-2.5 w-64 text-sm"
+                        />
                     </div>
+                    
+                    <Button 
+                        onClick={() => generateIdeas({ category, difficulty })}
+                        className="py-2.5 px-6 text-sm flex items-center gap-2"
+                    >
+                        <RefreshCw size={14} /> Generate New
+                    </Button>
                 </div>
 
                 {loading ? (

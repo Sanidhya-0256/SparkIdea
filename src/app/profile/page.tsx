@@ -12,11 +12,13 @@ export default function ProfilePage() {
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState({ name: '', dob: '', university: '' });
+    const [formData, setFormData] = useState({ name: '', dob: '', university: '', badges: [] as string[] });
     const [uniQuery, setUniQuery] = useState('');
     const [uniSuggestions, setUniSuggestions] = useState<string[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [isEditingBadges, setIsEditingBadges] = useState(false);
+    const [badgeInput, setBadgeInput] = useState('');
     const router = useRouter();
 
     useEffect(() => {
@@ -40,7 +42,13 @@ export default function ProfilePage() {
             const data = await resp.json();
             if (resp.ok) {
                 setUser(data);
-                setFormData({ name: data.name || '', dob: data.dob || '', university: data.university || '' });
+                const defaultBadges = ['First Idea', '80% Club', 'Curious Mind', 'Serial Innovator'];
+                setFormData({ 
+                    name: data.name || '', 
+                    dob: data.dob || '', 
+                    university: data.university || '',
+                    badges: data.badges || defaultBadges 
+                });
                 setUniQuery(data.university || '');
             }
             else router.push('/login');
@@ -57,23 +65,39 @@ export default function ProfilePage() {
         router.refresh();
     };
 
-    const handleSave = async () => {
+    const handleSave = async (dataToSave = { ...formData, university: uniQuery }) => {
         setSaving(true);
         try {
             const resp = await fetch('/api/auth/me', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...formData, university: uniQuery })
+                body: JSON.stringify(dataToSave)
             });
             if (resp.ok) {
                 await fetchUserInfo();
                 setIsEditing(false);
+                setIsEditingBadges(false);
             }
         } catch (err) {
             console.error('Save error:', err);
         } finally {
             setSaving(false);
         }
+    };
+
+    const handleAddBadge = () => {
+        if (badgeInput.trim() && !formData.badges.includes(badgeInput.trim())) {
+            const newBadges = [...formData.badges, badgeInput.trim()];
+            setFormData({ ...formData, badges: newBadges });
+            handleSave({ ...formData, university: uniQuery, badges: newBadges });
+            setBadgeInput('');
+        }
+    };
+
+    const handleRemoveBadge = (badgeToRemove: string) => {
+        const newBadges = formData.badges.filter(b => b !== badgeToRemove);
+        setFormData({ ...formData, badges: newBadges });
+        handleSave({ ...formData, university: uniQuery, badges: newBadges });
     };
 
     return (
@@ -153,12 +177,13 @@ export default function ProfilePage() {
                                             )}
                                         </div>
                                         <div className="pt-4 flex gap-3">
-                                            <Button onClick={handleSave} className="flex-1" disabled={saving}>
+                                            <Button onClick={() => handleSave()} className="flex-1" disabled={saving}>
                                                 {saving ? <Loader2 className="animate-spin mx-auto" size={18} /> : 'Save'}
                                             </Button>
                                             <Button onClick={() => {
                                                 setIsEditing(false);
-                                                setFormData({ name: user.name || '', dob: user.dob || '', university: user.university || '' });
+                                                const defaultBadges = ['First Idea', '80% Club', 'Curious Mind', 'Serial Innovator'];
+                                                setFormData({ name: user.name || '', dob: user.dob || '', university: user.university || '', badges: user.badges || defaultBadges });
                                                 setUniQuery(user.university || '');
                                             }} variant="outline" className="flex-1 border-white/10 hover:bg-white/5">Cancel</Button>
                                         </div>
@@ -211,14 +236,56 @@ export default function ProfilePage() {
                                 transition={{ delay: 0.1 }}
                                 className="glass-card p-8 space-y-6"
                             >
-                                <h3 className="text-xl font-bold flex items-center gap-2 mr-2">
-                                    <Award size={20} className="text-yellow-400" /> Achievement Badges
-                                </h3>
+                                <div className="flex items-center justify-between">
+                                    <h3 className="text-xl font-bold flex items-center gap-2 mr-2">
+                                        <Award size={20} className="text-yellow-400" /> Achievement Badges
+                                    </h3>
+                                    <button 
+                                        onClick={() => setIsEditingBadges(!isEditingBadges)} 
+                                        className="text-gray-400 hover:text-white transition-colors p-1"
+                                    >
+                                        <Settings size={18} />
+                                    </button>
+                                </div>
+                                {isEditingBadges && (
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            value={badgeInput}
+                                            onChange={(e) => setBadgeInput(e.target.value)}
+                                            onKeyDown={(e) => { if (e.key === 'Enter') handleAddBadge(); }}
+                                            placeholder="Add a new badge..."
+                                            className="glass-input flex-1 px-3 py-2 text-sm bg-white/5 border border-white/10 rounded-lg focus:border-purple-400/50"
+                                        />
+                                        <Button onClick={handleAddBadge} className="py-2 px-4 text-sm" disabled={saving}>
+                                            Add
+                                        </Button>
+                                    </div>
+                                )}
                                 <div className="flex flex-wrap gap-4">
-                                    <Badge title="First Idea" color="bg-emerald-500/10 text-emerald-400" />
-                                    <Badge title="80% Club" color="bg-indigo-500/10 text-indigo-400" />
-                                    <Badge title="Curious Mind" color="bg-amber-500/10 text-amber-400" />
-                                    <Badge title="Serial Innovator" color="bg-purple-500/10 text-purple-400" />
+                                    {formData.badges.map((badge, idx) => {
+                                        const colors = [
+                                            'bg-emerald-500/10 text-emerald-400 hover:border-emerald-500/30',
+                                            'bg-indigo-500/10 text-indigo-400 hover:border-indigo-500/30',
+                                            'bg-amber-500/10 text-amber-400 hover:border-amber-500/30',
+                                            'bg-purple-500/10 text-purple-400 hover:border-purple-500/30'
+                                        ];
+                                        const color = colors[idx % colors.length];
+                                        return (
+                                            <div key={badge} className="relative group">
+                                                <Badge title={badge} color={color} />
+                                                {isEditingBadges && (
+                                                    <button
+                                                        onClick={() => handleRemoveBadge(badge)}
+                                                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
+                                                        disabled={saving}
+                                                    >
+                                                        ×
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </motion.div>
                         </div>

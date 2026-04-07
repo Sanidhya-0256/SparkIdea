@@ -2,9 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin, isSupabaseConfigured, isMockMode } from '@/lib/supabase';
 import { verifyToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
-
-// In-memory storage for mock mode (resets on server restart)
-const mockUserStore = new Map();
+import { mockUserStore, mockIdeasStore } from '@/lib/mockStore';
 
 export async function GET() {
     try {
@@ -20,36 +18,26 @@ export async function GET() {
 
         if (isMockMode || !isSupabaseConfigured) {
             // Check if we have stored user data
-            const storedUserData = mockUserStore.get(user.email);
-            if (storedUserData) {
-                return NextResponse.json({
-                    id: 'mock-user-id',
-                    name: storedUserData.name || user.name || 'Demo User',
-                    email: user.email || 'demo@example.com',
-                    dob: storedUserData.dob || '2000-01-01',
-                    university: storedUserData.university || 'Indian Institute of Technology Madras',
-                    created_at: new Date().toISOString(),
-                    stats: {
-                        totalChecks: 12,
-                        highlyOriginal: 8,
-                        avgScore: 78
-                    }
-                }, { status: 200 });
-            }
+            const storedUserData = mockUserStore.get(user.email) || {};
+            const userIdeas = mockIdeasStore.get(user.email) || [];
             
+            const stats = {
+                totalChecks: userIdeas.length,
+                highlyOriginal: userIdeas.filter((i: any) => i.originality_score >= 80).length,
+                avgScore: userIdeas.length > 0 
+                    ? Math.floor(userIdeas.reduce((acc: number, i: any) => acc + i.originality_score, 0) / userIdeas.length)
+                    : 0
+            };
+
             return NextResponse.json({
                 id: 'mock-user-id',
-                name: user.name || 'Demo User',
+                name: storedUserData.name || user.name || 'Demo User',
                 email: user.email || 'demo@example.com',
-                dob: '2000-01-01',
-                university: 'Indian Institute of Technology Madras',
-                badges: ['First Idea', '80% Club', 'Curious Mind', 'Serial Innovator'],
+                dob: storedUserData.dob || '2000-01-01',
+                university: storedUserData.university || 'Indian Institute of Technology Madras',
+                badges: storedUserData.badges || ['First Idea', '80% Club', 'Curious Mind', 'Serial Innovator'],
                 created_at: new Date().toISOString(),
-                stats: {
-                    totalChecks: 12,
-                    highlyOriginal: 8,
-                    avgScore: 78
-                }
+                stats
             }, { status: 200 });
         }
 

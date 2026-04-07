@@ -3,6 +3,7 @@ import { supabaseAdmin, isSupabaseConfigured, isMockMode } from '@/lib/supabase'
 import { verifyToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { generateEmbedding } from '@/lib/ai';
+import { mockIdeasStore } from '@/lib/mockStore';
 
 export async function POST(request: Request) {
     try {
@@ -25,9 +26,21 @@ export async function POST(request: Request) {
         // 1. Generate Embedding
         const embedding = await generateEmbedding(`${title}\n${description}`);
 
-        if (isMockMode) {
+        if (isMockMode || !isSupabaseConfigured) {
             const similarity = Math.random() * 0.4; // 0 to 40%
             const originalityScore = Math.floor((1 - similarity) * 100);
+            
+            const idea = {
+                id: Math.random().toString(36).substr(2, 9),
+                title,
+                description,
+                domain,
+                originality_score: originalityScore,
+                created_at: new Date().toISOString()
+            };
+
+            const existingIdeas = mockIdeasStore.get(user.email) || [];
+            mockIdeasStore.set(user.email, [idea, ...existingIdeas]);
 
             return NextResponse.json({
                 originality_score: originalityScore,

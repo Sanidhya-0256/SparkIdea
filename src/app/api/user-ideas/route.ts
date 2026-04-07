@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin, isSupabaseConfigured, isMockMode } from '@/lib/supabase';
 import { verifyToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { mockIdeasStore } from '@/lib/mockStore';
 
 export async function GET() {
     try {
@@ -16,10 +17,8 @@ export async function GET() {
         }
 
         if (isMockMode || !isSupabaseConfigured) {
-            return NextResponse.json([
-                { id: '1', title: 'Smart Waste Tracker', domain: 'IoT', originality_score: 92, created_at: new Date().toISOString() },
-                { id: '2', title: 'Blockchain Voting Bot', domain: 'Web3', originality_score: 45, created_at: new Date().toISOString() }
-            ], { status: 200 });
+            const ideas = mockIdeasStore.get(user.email) || [];
+            return NextResponse.json(ideas, { status: 200 });
         }
 
         const { data: ideas, error: fetchError } = await supabaseAdmin
